@@ -29,56 +29,60 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. Loader & Intro Setup
     const loader = document.querySelector('.loader');
     setTimeout(() => {
-        gsap.to(loader, { opacity: 0, duration: 1, onComplete: () => loader.remove() });
-    }, 500); // Simulate load time
+        gsap.to(loader, { 
+            clipPath: 'inset(50% 50% 50% 50%)', 
+            duration: 1.2, 
+            ease: "power3.inOut",
+            onComplete: () => loader.remove() 
+        });
+    }, 500);
 
-    // Intro Logo Parallax
-    gsap.to('.home-intro .logo', {
-        scale: 0.8,
-        y: -100,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-            trigger: '.home-intro',
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
+    // 4. Navbar Notch & Logo Transition
+    const navNotch = document.querySelector('nav .notch');
+    const heroLogo = document.querySelector('.home-intro .logo');
+    ScrollTrigger.create({
+        trigger: '.home-intro',
+        start: "top -115vh", // triggers when scrolled past 115vh
+        onEnter: () => {
+            gsap.to(navNotch, { opacity: 1, paddingTop: '1em', y: 0, duration: 0.5, ease: 'power2.out' });
+            gsap.to(heroLogo, { opacity: 0, scale: 0.5, y: -200, duration: 0.75, ease: 'power2.inOut' });
+        },
+        onLeaveBack: () => {
+            gsap.to(navNotch, { opacity: 0, paddingTop: '8.9em', y: -20, duration: 0.5, ease: 'power2.in' });
+            gsap.to(heroLogo, { opacity: 1, scale: 1, y: 0, duration: 0.75, ease: 'power2.inOut' });
         }
     });
 
     // Intro Title Reveal
-    gsap.to('.home-intro .title', {
+    gsap.set('.home-intro .title .part', { filter: 'blur(10px)', opacity: 0 });
+    gsap.to('.home-intro .title', { opacity: 1 }); // Just to make sure parent is visible
+    
+    gsap.to('.home-intro .title .part', {
         opacity: 1,
+        filter: 'blur(0px)',
         ease: "power2.out",
+        stagger: 0.1,
         scrollTrigger: {
             trigger: '.home-intro',
-            start: "30% top",
-            end: "50% top",
+            start: "50% top",
+            end: "65% top",
             scrub: true,
         }
     });
     
-    gsap.to('.home-intro .title', {
+    gsap.to('.home-intro .title .part', {
         opacity: 0,
+        filter: 'blur(10px)',
         ease: "power2.in",
         scrollTrigger: {
             trigger: '.home-intro',
-            start: "60% top",
+            start: "65% top",
             end: "80% top",
             scrub: true,
         }
     });
 
-    // 4. Navbar Notch Animation
-    const navNotch = document.querySelector('nav .notch');
-    ScrollTrigger.create({
-        trigger: '.home-intro',
-        start: "115% top", // triggers when scrolled past 115vh
-        onEnter: () => gsap.to(navNotch, { opacity: 1, paddingTop: '1em', y: 0, duration: 0.5, ease: 'power2.out' }),
-        onLeaveBack: () => gsap.to(navNotch, { opacity: 0, paddingTop: '8.9em', y: -20, duration: 0.5, ease: 'power2.in' })
-    });
-
-    // 5. Text Clip Reveal Utility
+    // Text Clip Reveal Utility moved to after Nav Notch
     const textRevealElements = document.querySelectorAll('.text-clip-reveal');
     textRevealElements.forEach(el => {
         const text = el.innerText;
@@ -109,9 +113,8 @@ document.addEventListener("DOMContentLoaded", () => {
         scrollTrigger: {
             trigger: '.home-circles',
             start: "top top",
-            end: "+=175%",
+            end: "bottom bottom",
             scrub: true,
-            pin: true,
         }
     });
 
@@ -150,6 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const zoom = section.querySelector('.zoom');
         const bgImage = section.querySelector('.bg-image');
         const info = section.querySelector('.info');
+        const titleParts = section.querySelectorAll('.title .part');
 
         const tl = gsap.timeline({
             scrollTrigger: {
@@ -160,6 +164,11 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
 
+        // Set initial states for title parts
+        if(titleParts[0]) gsap.set(titleParts[0], { x: '-5em' });
+        if(titleParts[1]) gsap.set(titleParts[1], { x: '5em' });
+        if(titleParts[2]) gsap.set(titleParts[2], { y: '5em' });
+
         // The mask expands
         tl.to(zoom, { clipPath: 'circle(150% at center)', ease: 'none' }, 0);
         
@@ -167,7 +176,10 @@ document.addEventListener("DOMContentLoaded", () => {
         tl.to(bgImage, { scale: 1, ease: 'none' }, 0);
 
         // Info text comes in and unblurs
-        tl.to(info, { opacity: 1, filter: 'blur(0px)', scale: 1, ease: 'power2.out' }, 0.2);
+        tl.to(info, { opacity: 1, filter: 'blur(0px)', ease: 'power2.out' }, 0.1);
+
+        // Title parts slide in
+        tl.to(titleParts, { x: 0, y: 0, ease: 'power2.out' }, 0.15);
     });
 
     // 8. Carousel (Horizontal Scroll setup)
